@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <title>Porco Voador</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #00aaff;
+      --input-bg: #222;
+    }
+
+    body.light {
+      --bg: #fff;
+      --fg: #003344;
+      --input-bg: #e0e0e0;
+    }
+
+    body.red {
+      --bg: #330000;
+      --fg: #ff4444;
+      --input-bg: #550000;
+    }
+
+    body.green {
+      --bg: #003300;
+      --fg: #44ff44;
+      --input-bg: #005500;
+    }
+
+    body.blue {
+      --bg: #000033;
+      --fg: #44aaff;
+      --input-bg: #002255;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background-color 0.5s, color 0.5s;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 300px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      background-color: var(--input-bg);
+      color: var(--fg);
+    }
+
+    button, select {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: var(--fg);
+      color: var(--bg);
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #logotipo {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      font-weight: bold;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    #motorPesquisaContainer {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background-color: var(--input-bg);
+      padding: 10px;
+      border-radius: 10px;
+      z-index: 1000;
+    }
+
+    #historicoContainer {
+      margin-top: 20px;
+      max-width: 80%;
+      text-align: left;
+      overflow-y: auto;
+      max-height: 200px;
+    }
+
+    #personalizarBtn {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      background-color: var(--fg);
+      color: var(--bg);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1500;
+    }
+
+    #painelPersonalizar {
+      position: fixed;
+      bottom: 60px;
+      right: 10px;
+      background-color: var(--input-bg);
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+      display: none;
+      width: 280px;
+      z-index: 1600;
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    #painelPersonalizar button, #painelPersonalizar label {
+      margin: 5px 5px 0 0;
+    }
+
+    #painelPersonalizar label {
+      cursor: pointer;
+    }
+
+    #carregarImagem {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="logotipo" onclick="logotipoClicado()">🐷 Porco Voador</button>
+
+  <div id="motorPesquisaContainer">
+    <label for="motorPesquisa">Motor:</label>
+    <select id="motorPesquisa">
+      <option value="google">Google</option>
+      <option value="duckduckgo">DuckDuckGo</option>
+      <option value="startpage">Startpage</option>
+      <option value="bing">Bing</option>
+      <option value="brave">Brave</option>
+      <option value="yahoo">Yahoo</option>
+      <option value="yandex">Yandex</option>
+      <option value="baidu">Baidu</option>
+      <option value="ecosia">Ecosia</option>
+      <option value="presearch">Presearch</option>
+      <option value="prebiram">Prebiram</option>
+      <option value="chatgpt">ChatGPT</option>
+      <option value="spotify">Spotify</option>
+      <option value="amazon">Amazon</option>
+      <option value="youtube">YouTube</option>
+    </select>
+  </div>
+
+  <h1>Porco Voador</h1>
+
+  <form onsubmit="pesquisar(); return false;">
+    <input type="text" id="termo" placeholder="O que procuras?" />
+    <br />
+    <button type="submit">Pesquisar</button>
+  </form>
+
+  <div style="margin-top: 20px;">
+    <button onclick="mostrarHistorico()">Mostrar histórico</button>
+    <button onclick="limparHistorico()">Limpar histórico</button>
+  </div>
+
+  <div id="historicoContainer"></div>
+
+  <button id="personalizarBtn" onclick="togglePainel()">Personalizar</button>
+
+  <div id="painelPersonalizar">
+    <div><strong>Escolha o fundo:</strong></div>
+    <button onclick="alternarModo()">Claro/Escuro</button>
+    <button onclick="definirCor('red')">Vermelho</button>
+    <button onclick="definirCor('green')">Verde</button>
+    <button onclick="definirCor('blue')">Azul</button>
+    <div style="margin-top:10px;">
+      <label for="carregarImagem" title="Carregar imagem como fundo">📷 Carregar imagem</label>
+      <input type="file" id="carregarImagem" accept="image/*" onchange="carregarImagemFundo(event)" />
+      <button onclick="removerImagemFundo()">Remover imagem</button>
+    </div>
+  </div>
+
+  <audio id="somPorco" src="https://freesound.org/data/previews/442/442906_6951567-lq.mp3" preload="auto"></audio>
+
+  <script>
+    const inputPesquisa = document.getElementById("termo");
+
+    inputPesquisa.addEventListener("keydown", function(e) {
+      if (e.ctrlKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputPesquisa.focus();
+      }
+    });
+
+    function pesquisar() {
+      const termo = inputPesquisa.value.trim();
+      if (!termo) return;
+      const motor = document.getElementById("motorPesquisa").value;
+      let url = "";
+
+      switch (motor) {
+        case "google": url = `https://www.google.com/search?q=${encodeURIComponent(termo)}`; break;
+        case "duckduckgo": url = `https://duckduckgo.com/?q=${encodeURIComponent(termo)}`; break;
+        case "startpage": url = `https://www.startpage.com/sp/search?query=${encodeURIComponent(termo)}`; break;
+        case "bing": url = `https://www.bing.com/search?q=${encodeURIComponent(termo)}`; break;
+        case "brave": url = `https://search.brave.com/search?q=${encodeURIComponent(termo)}`; break;
+        case "yahoo": url = `https://search.yahoo.com/search?p=${encodeURIComponent(termo)}`; break;
+        case "yandex": url = `https://yandex.com/search/?text=${encodeURIComponent(termo)}`; break;
+        case "baidu": url = `https://www.baidu.com/s?wd=${encodeURIComponent(termo)}`; break;
+        case "ecosia": url = `https://www.ecosia.org/search?q=${encodeURIComponent(termo)}`; break;
+        case "presearch": url = `https://presearch.com/search?q=${encodeURIComponent(termo)}`; break;
+        case "prebiram": url = `https://www.prebiram.pt/search.aspx?query=${encodeURIComponent(termo)}`; break;
+        case "chatgpt": url = `https://chat.openai.com/chat?q=${encodeURIComponent(termo)}`; break;
+        case "spotify": url = `https://open.spotify.com/search/${encodeURIComponent(termo)}`; break;
+        case "amazon": url = `https://www.amazon.com/s?k=${encodeURIComponent(termo)}`; break;
+        case "youtube": url = `https://www.youtube.com/results?search_query=${encodeURIComponent(termo)}`; break;
+      }
+
+      guardarNoHistorico(termo, motor);
+      window.open(url, "_blank");
+    }
+
+    function guardarNoHistorico(termo, motor) {
+      let historico = JSON.parse(localStorage.getItem("historicoPV") || "[]");
+      historico.unshift({ termo, motor, data: new Date().toLocaleString() });
+      localStorage.setItem("historicoPV", JSON.stringify(historico.slice(0, 20)));
+    }
+
+    function mostrarHistorico() {
+      const historico = JSON.parse(localStorage.getItem("historicoPV") || "[]");
+      const container = document.getElementById("historicoContainer");
+      container.innerHTML = "<h3>Histórico</h3>" + (
+        historico.length
+          ? historico.map(item => `<div>🔎 <strong>${item.termo}</strong> [${item.motor}] <small>(${item.data})</small></div>`).join("")
+          : "<p>(vazio)</p>"
+      );
+    }
+
+    function limparHistorico() {
+      localStorage.removeItem("historicoPV");
+      mostrarHistorico();
+    }
+
+    function alternarModo() {
+      if(document.body.classList.contains('light')) {
+        document.body.classList.remove('light');
+      } else {
+        document.body.classList.add('light');
+        ['red','green','blue'].forEach(c => document.body.classList.remove(c));
+        removerImagemFundo();
+      }
+    }
+
+    function definirCor(cor) {
+      document.body.className = '';
+      document.body.classList.add(cor);
+      removerImagemFundo();
+    }
+
+    function carregarImagemFundo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.body.style.backgroundImage = `url(${e.target.result})`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerImagemFundo() {
+      document.body.style.backgroundImage = '';
+      document.getElementById('carregarImagem').value = '';
+    }
+
+    function togglePainel() {
+      const painel = document.getElementById('painelPersonalizar');
+      painel.style.display = (painel.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function logotipoClicado() {
+      const som = document.getElementById("somPorco");
+      som.currentTime = 0;
+      som.play();
+      setTimeout(() => som.pause(), 1000);
+    }
+  </script>
+</body>
+</html>
